@@ -1,0 +1,74 @@
+SISTEMA DE CONTROLE DE CHAMADOS
+
+O sistema de controle de chamados é uma aplicação JAVA WEB que utiliza JSF + PRIMEFACES e HIBERNATE para a integração com o banco de dados POSTGRESQL.
+
+
+•	ESTRUTURA DO PROJETO
+
+O projeto (fontes) se encontra em \\arquivos.caixa\ceptibr\Suporte Plataforma Intermediaria\Administrativo\Supervisao\sistema de controle de chamados\fontes (projeto web do eclipse)\siscf, é um projeto web do eclipse.
+
+No diretório “src” temos os arquivos java nos seguintes pacotes:
+
+br.ceptibr.managed - pacote com as classes ManagedBean
+br.ceptibr.dao - pacote com as classes de acesso aos dados (DAO).
+br.ceptibr.entity - pacote com as classes que mapeiam as entidades do banco de dados.
+br.ceptibr.util - pacote com as classes utilitárias.
+br.ceptibr.enum - pacote com os Enums.
+br.ceptibr.converter - pacote com os conversores JSF.
+
+O WebContent	é o diretório raiz do conteúdo a ser exibido no navegador, tudo que colocarmos nele será acessível na URL do projeto. Nele reside os arquivos HTML, Css, JavaScript, jQuery, JSP... bem como os arquivos de configuração.
+
+No diretório WebContent/restricted temos as páginas XHTML que podem ser acessadas por todos os usuários do sistema. Já no diretório WebContent/restricted/restrictedAdmin reside as páginas que são acessadas apenas pelos usuários com o perfil de administrador. Esse controle de acesso foi implementado com os filters que estão no pacote br.ceptibr.util e configurados no arquivo web.xml.
+
+O projeto utiliza o facelets para a criação de templates a fim de reaproveitamento na criação das páginas. A página principal.xthml é o layout padrão, onde a tag <ui:insert name=”conteúdo”> delimita a área que pode ser alterada pelas páginas que utilizarem este template.
+
+ARQUIVOS IMPORTANTES
+
+faces-config.xml - Faz a navegação entre as páginas JSF
+
+web.xml - Faz as configurações da aplicação web, por exemplo filtros, temas de framework, página inicial, etc.
+
+hibernate.cfg.xml - Neste arquivo fica todas as configurações de inicialização do hibernate, mapeamento de classes e outras configurações relativas ao banco de dados.
+
+BANCO DE DADOS
+
+O SGBD utilizado neste projeto é o POSTGRESQL, instalado no servidor dbrpcitrux001.corecaixa(10.220.20.72) operando na porta 5420. Foi criado dois databases, sendo chmprd01 para desenvolvimento/homologação e o posprd20 para produção. A seguir temos uma descrição de cada tabela:
+
+- TB_RESPONSAVEL: tabela onde são cadastrados os usuários para acesso ao sistema. Esses usuários podem ser o responsável no cadastro do chamado.
+
+- TB_FORNECEDOR: tabela onde é cadastro os fornecedores (IBM, ORACLE, HP...).
+
+- TB_PRODUTO: Tabela para o cadastro dos produtos, vinculada ao contrato.
+
+- TB_CONTRATO: Tabela para o cadastro do contrato vinculado ao fornecedor. Possui várias informações importantes de contrato como o valor do contrato, data de início, fim da vigência, etc.
+
+- TB_SEVERIDADE: Tabela para cadastro das severidades de chamado. É vinculada ao contrato.
+
+- TB_SLA: Tabela para cadastro das SLAs. É vinculada a severidade.
+
+- TB_OBSERVACAO_CHAMADO: Tabela para cadastro do histórico de observações de um determinado chamado.
+
+- TB_REG_CH_CAIXA: Tabela para o cadastro dos períodos do chamado com a CAIXA objetivando subtrair do tempo total calculado de execução do chamado para cada tipo de SLA.
+
+- TB_CHAMADO: Principal tabela do sistema, onde são cadastrado os chamados com as informações de responsável, fornecedor, contrato, produto, severidade, sumário, descrição, data de abertura, data de inicio da atendimento, data de solução de contorno, data de solução definitiva, data de fechamento, observações...
+
+username: schm001
+pass: schm#001
+
+PASSOS GERAÇÃO DE PACOTE E DEPLOY
+
+1-Baixar o JDK 1.7 ou mais recente e configurar as variáveis de ambiente.
+
+2-Baixar o IDE Eclipse.
+
+3-Importar o projeto que está em \\arquivos.caixa\ceptibr\Suporte Plataforma Intermediaria\Administrativo\Supervisao\sistema de controle de chamados\fontes (projeto web do eclipse)\siscf
+
+4-Clicar com o botão direito em cima do projeto em seguida opção export, selecionar para exportar como WAR file(Web). Caso o arquivo exportado não esteja com as bibliotecas no diretório WEB-INF\lib, jogar  nele os jars que estão em \\arquivos.caixa\ceptibr\Suporte Plataforma Intermediaria\Administrativo\Supervisao\sistema de controle de chamados\libs
+
+5-Conectar no servidor 10.220.20.72 e desabilitar o serviço do tomcat executando o comando svcadm disable svc:/network/http:tomcat8
+
+6-Baixar o WinSCP, em seguida acessar o servidor 10.220.20.72 e colar o pacote gerado no diretório /var/tomcat8/webapps, apagando qualquer conteúdo anterior caso exista.
+
+7-Habilitar o serviço do tomcat executando o comando svcadm enable svc:/network/http:tomcat8.
+
+Obs.: Para completar a configuração do ambiente local de desenvolvimento baixar o tomcat e em seguida adicionar o servidor no eclipse.
