@@ -1,0 +1,279 @@
+create database posprd20;
+create schema chm;
+
+/*====================================================================================*/
+/* Tabela de responsável                                                               */
+/*====================================================================================*/
+CREATE TABLE chm.TB_RESPONSAVEL (
+	id_responsavel int not null,
+	nome_responsavel varchar(255) not null,
+	matricula varchar(255) not null,
+	st_ativo char(1) not null,
+	tp_perfil char(1) not null,
+	CONSTRAINT PK_Responsavel PRIMARY KEY (id_responsavel)
+); 
+
+/*====================================================================================*/
+/* Tabela de grupo                                                               */
+/*====================================================================================*/
+CREATE TABLE chm.TB_GRUPO (
+	id_grupo int not null,
+	nome_grupo varchar(255) not null,
+	CONSTRAINT PK_Grupo PRIMARY KEY (id_grupo)
+	CONSTRAINT FK_Responsavel FOREIGN KEY (id_responsavel)  REFERENCES chm.TB_RESPONSAVEL(id_resposavel)
+); 
+
+
+/*====================================================================================*/
+/* Tabela de fornecedor                                                               */
+/*====================================================================================*/
+CREATE TABLE chm.TB_FORNECEDOR (
+	id_fornecedor int not null,
+	nome_fornecedor varchar(255) not null,
+	st_ativo char(1) not null,
+	dt_exclusao timestamp,
+	CONSTRAINT PK_Fornecedor PRIMARY KEY (id_fornecedor)
+);
+
+/*====================================================================================*/
+/* Tabela de fornecedor                                                               */
+/*====================================================================================*/
+CREATE TABLE chm.TB_CONTRATO (
+	id_contrato int not null,
+	id_fornecedor int not null,
+	num_contrato varchar(100) not null,
+	num_processo varchar(100) not null,
+	dt_assinatura date not null,
+	dt_inicio date not null,
+	fim_vigencia date not null,
+	itens_ateste text,
+	servico varchar(100),
+	descricao text,
+	vl_contrato_principal decimal(18,2),
+	vl_contrato_aditivo decimal(18,2),
+	vl_pag_mensal text,
+	gestor_servico text,
+	gestor_faturamento text,
+	ateste_fatura text,
+	usuario text,
+	quant_lic_mensal text,
+	treinamento_hrs text,
+	notificacoes text,
+	contato text,
+	observacao text,
+	st_ativo char(1) not null,
+	CONSTRAINT PK_Contrato PRIMARY KEY (id_contrato),
+	CONSTRAINT FK_Fornecedor FOREIGN KEY (id_fornecedor)  REFERENCES chm.TB_FORNECEDOR(id_fornecedor)
+);
+
+/*====================================================================================*/
+/* Tabela de produto                                                                  */
+/*====================================================================================*/
+CREATE TABLE chm.TB_PRODUTO (
+	id_produto int not null,
+	id_contrato int not null,
+	nome_produto varchar(255) not null,
+	CONSTRAINT PK_Produto PRIMARY KEY (id_produto),
+	CONSTRAINT FK_Contrato FOREIGN KEY (id_contrato)  REFERENCES chm.TB_CONTRATO(id_contrato)
+);
+
+/*====================================================================================*/
+/* Tabela de severidade                                                               */
+/*====================================================================================*/
+CREATE TABLE chm.TB_SEVERIDADE (
+	id_severidade int not null,
+	id_contrato int not null,
+	hor_comercial boolean,
+	hor_continuo boolean,
+	nome varchar(255) not null,
+	descricao text,
+	CONSTRAINT PK_Severidade PRIMARY KEY (id_severidade),
+	CONSTRAINT FK_Contrato FOREIGN KEY (id_contrato)  REFERENCES chm.TB_CONTRATO(id_contrato)
+);
+
+/*====================================================================================*/
+/* Tabela de SLA                                                                      */
+/*====================================================================================*/
+CREATE TABLE chm.TB_SLA (
+	id_sla int not null,
+	id_severidade int not null,
+	tipo char(1) not null,
+	tipo_atendimento char(1) not null,
+	valor int not null,
+	unidade char(1),
+	CONSTRAINT PK_Sla PRIMARY KEY (id_sla),
+	CONSTRAINT FK_Severidade FOREIGN KEY (id_severidade)  REFERENCES chm.TB_SEVERIDADE(id_severidade)
+);
+
+/*====================================================================================*/
+/* Tabela de chamado                                                                  */
+/*====================================================================================*/
+CREATE TABLE chm.TB_CHAMADO (
+	id_chamado int not null,
+	num_chamado varchar(100) not null,
+	id_responsavel int not null,
+	id_produto int not null,
+	id_severidade int not null,
+	descricao text not null,
+	status char(1) not null,
+	solucao_contorno text,
+	solucao text,
+	dt_abertura timestamp not null,
+	dt_ini_atend timestamp,
+	dt_solucao_contorno timestamp,
+	dt_solucao timestamp,
+	dt_fechamento timestamp,
+	sumario varchar(100),
+	CONSTRAINT PK_Chamado PRIMARY KEY (id_chamado),
+	CONSTRAINT FK_Responsavel FOREIGN KEY (id_responsavel) REFERENCES chm.TB_RESPONSAVEL (id_responsavel),
+	CONSTRAINT FK_Produto FOREIGN KEY (id_produto)  REFERENCES chm.TB_PRODUTO(id_produto),
+	CONSTRAINT FK_Severidade FOREIGN KEY (id_severidade)  REFERENCES chm.TB_SEVERIDADE(id_severidade)
+);
+
+/*====================================================================================*/
+/* Tabela de observações do chamado                                                   */
+/*====================================================================================*/
+CREATE TABLE chm.TB_OBSERVACAO_CHAMADO (
+	id_observacao int not null,
+	descricao text not null,
+	dt_cadastro timestamp not null,
+	id_chamado int not null,
+	matric_usr_logado varchar(255) not null,
+	CONSTRAINT PK_Observacao PRIMARY KEY (id_observacao),
+	CONSTRAINT FK_Chamado FOREIGN KEY (id_chamado) REFERENCES chm.TB_CHAMADO (id_chamado)
+);
+
+/*====================================================================================*/
+/* Tabela de registro chamado com a caixa                                             */
+/*====================================================================================*/
+CREATE TABLE chm.TB_REG_CH_CAIXA (
+	id_reg_chamado int not null,
+	id_chamado int not null,
+	dt_inicio timestamp,
+	dt_fim timestamp,
+	CONSTRAINT PK_RegCh PRIMARY KEY (id_reg_chamado),
+	CONSTRAINT FK_Chamado FOREIGN KEY (id_chamado) REFERENCES chm.TB_CHAMADO (id_chamado)
+);
+
+/*====================================================================================*/
+/* Script massa de dados                                                              */
+/*====================================================================================*/
+INSERT INTO chm.TB_RESPONSAVEL VALUES (1,'Eduardo Takashi','c058368','S');
+INSERT INTO chm.TB_RESPONSAVEL VALUES (2,'Paulo Henrique','c140967','S');
+INSERT INTO chm.TB_RESPONSAVEL VALUES (3,'Caticiane Santos','c076366','S');
+INSERT INTO chm.TB_RESPONSAVEL VALUES (4,'Francisco Jose','c101037','S');
+INSERT INTO chm.TB_RESPONSAVEL VALUES (5,'Arjuna Conde','c112670','S');
+INSERT INTO chm.TB_RESPONSAVEL VALUES (6,'Reinaldo Barboza','c103837','S');
+INSERT INTO chm.TB_RESPONSAVEL VALUES (7,'Victor Batista','C120613','S');
+INSERT INTO chm.TB_RESPONSAVEL VALUES (8,'Ivan Alves','c134536','S');
+INSERT INTO chm.TB_RESPONSAVEL VALUES (9,'Paulo Clauss','c141929','S');
+INSERT INTO chm.TB_RESPONSAVEL VALUES (10,'Joao Fabiano','c051417','S');
+INSERT INTO chm.TB_RESPONSAVEL VALUES (11,'Luiz Marques','c127217','S');
+INSERT INTO chm.TB_RESPONSAVEL VALUES (12,'Andre Chagas','c134534','S');
+INSERT INTO chm.TB_RESPONSAVEL VALUES (13,'Atila Silva','p733355','S');
+INSERT INTO chm.TB_RESPONSAVEL VALUES (14,'Claudete Xavie','p793067','S');
+INSERT INTO chm.TB_RESPONSAVEL VALUES (15,'Dyelson Castro','p652214','S');
+INSERT INTO chm.TB_RESPONSAVEL VALUES (16,'Jalisson Xavier','p658275','S');
+INSERT INTO chm.TB_RESPONSAVEL VALUES (17,'Jean Moreira','p784879','S');
+INSERT INTO chm.TB_RESPONSAVEL VALUES (18,'Klaudio Mesquita','p727825','S');
+INSERT INTO chm.TB_RESPONSAVEL VALUES (19,'Leandro Martins','p592469','S');
+INSERT INTO chm.TB_RESPONSAVEL VALUES (20,'Lucas Silva','p704575','S');
+INSERT INTO chm.TB_RESPONSAVEL VALUES (21,'Zaqueu Nobre','p785469','S');
+
+INSERT INTO chm.TB_FORNECEDOR VALUES (1,'Acao Informatica','S',null);
+INSERT INTO chm.TB_FORNECEDOR VALUES (2,'CTIS','S',null);
+INSERT INTO chm.TB_FORNECEDOR VALUES (3,'HP','S',null);
+INSERT INTO chm.TB_FORNECEDOR VALUES (4,'IBM','S',null);
+INSERT INTO chm.TB_FORNECEDOR VALUES (5,'INTERSYSTEMS','S',null);
+INSERT INTO chm.TB_FORNECEDOR VALUES (6,'ORACLE','S',null);
+INSERT INTO chm.TB_FORNECEDOR VALUES (7,'PBTI','S',null);
+INSERT INTO chm.TB_FORNECEDOR VALUES (8,'VERT','S',null);
+INSERT INTO chm.TB_FORNECEDOR VALUES (9,'LOGIKS','S',null);
+INSERT INTO chm.TB_FORNECEDOR VALUES (10,'SAP','S',null);
+INSERT INTO chm.TB_FORNECEDOR VALUES (11,'INGRAM','S',null);
+INSERT INTO chm.TB_FORNECEDOR VALUES (12,'BORLAND','S',null);
+
+INSERT INTO chm.TB_CONTRATO VALUES (1,1,'1877/2014','fornecimento de 08 servidores em arquitetura SPARC visando atender às necessidades tecnológicas para solução integrada ERP - e concessão de crédito.','S');
+INSERT INTO chm.TB_CONTRATO VALUES (2,2,'2986/2013','Aquisição de servidores, composta de 300 Servidores em Rack com 35 Kit gerencia e 35 Rack, visando ao aporte de recursos de processamento à plataforma intermediária em arquitetura SPARC, com serviços de instalação e assistência técnica  durante o período de garantia de 36 (trinta e seis) meses para os equipamentos','S');
+INSERT INTO chm.TB_CONTRATO VALUES (3,3,'2525/2014','Prestação de serviços de atualização e suporte técnicos de 02 (dois) servidores HP Superdome (511 Norte e Datacenter) que compõem o ambiente OpenVMS da CAIXA e a desinstalação e instalação do servidor que se encontra instalado na 511 Norte para o novo Datacenter do SIG/CTC.           Plataforma OpenVMS e SISFIN: atualização tecnológica e suporte OpenVMS ;   Desinstalação e instalação da Superdome B com substituição das PDCA. Verificação de saúde do ambiente - semestral ;  Workshop anual com tema a ser definido pela Caixa;  Assistência Consultiva - 80h ; Planejamento de moving da superdome.','S');
+INSERT INTO chm.TB_CONTRATO VALUES (4,4,'12921/2015','Licenciamento de uso por prazo determinado dos programas de encargos contínuos IBM - MLC fornecimento de programas de encargos únicos IBM - OTC e subscrição e suporte S&S para os programas de OTC.    Produtos da Plataforma: IBM ENTERPRISE CONTENT MANAGEMENT SYSTEM MONITOR MANAGED VIRTUAL SERVER; IBM ENTERPRISE CONTENT MANAGEMENT SYSTEM MONITOR NON-PROD MANAGED VIRTUAL SERVER; IBM CASE MANAGER AUTHORIZED LINUX ON SYSTEM z; IBM INTEGRATION BUS FOR ZENTERPRISE BLADECENTER EXTENSION AND LINUX ON SYSTEM Z; IBM TIVOLI STORAGE MANAGER SUITE FOR UNIFIED RECOVERY FOR LINUX SYSTEM Z; IBM CONTENT MANAGER FOR LINUX ON SYSTEM Z; IBM CONTENT MANAGER ONDEMAND AUTHORIZED LINUX ON SYSTEM Z; IBM SMARTCLOUD APPLICATION PERFORMANCE MANAGEMENT STANDARD; IBM WEBSPHERE APPLICATION SERVER NETWORK DEPLOYMENT;  IBM Content Collector for SAP Applications;   O CM deverá ser migrado para Case Manager até o fim do contrato para conversão das licenças contratadas.','S');
+INSERT INTO chm.TB_CONTRATO VALUES (5,4,'4022/2013','"Prestação de Serviço de Suporte técnico customizado de Softwares IBM.','S');
+INSERT INTO chm.TB_CONTRATO VALUES (6,5,'1677/2014','250 licenças para cada Superdome. Prestação de serviços de suporte técnico e atualização tecnológica para o Caché Enterprise.','S');
+INSERT INTO chm.TB_CONTRATO VALUES (7,6,'12996/2015','Prestação de serviços de atualização tecnológica, suporte técnico, suporte técnico especializado (ACS) e readequação de uso de licenças para produtos da família ORACLE.','S');
+INSERT INTO chm.TB_CONTRATO VALUES (8,6,'3379/2013','Prestação de serviços de atualização tecnológica, suporte técnico e serviços avançados para os servidores tipos T4-4 em arquitetura SPARC da Oracle.','S');
+INSERT INTO chm.TB_CONTRATO VALUES (9,7,'2334/2014','Aquisição de 35.000 licenças de uso permanente do software Identity IQ com garantia de 12 meses, serviço de suporte técnico e atualização tecnológica,2.000 horas e05 turmas para transferência de conhecimento.','S');
+INSERT INTO chm.TB_CONTRATO VALUES (10,8,'8167/2014','1022 licenças de Symantec Storage Foundation Enterprise 6.1 Unix 10 SPVU (Veritas). Serviço de atualização tecnológica e suporte técnico por 36 meses.  80h de assistência consultiva.','S');
+INSERT INTO chm.TB_CONTRATO VALUES (11,9,'05069/2016','Prestação de serviços de atualização tecnológica e suporte técnico, incluindo a readequação de uso das licenças.','S');
+INSERT INTO chm.TB_CONTRATO VALUES (12,10,'5524/2016','Contrato para prestação de ser serviços de atualização tecnológica, suporte técnico, suporte especializado e reativação de uso aos softwares da família SAP.','S');
+INSERT INTO chm.TB_CONTRATO VALUES (13,11,'4461/2016','REGISTRO DE PREÇOS  para provimento de 20 subscrições de RED RAT JBOSS ENTERPRISE APPLICATION PLATAFORM WITH MANAGEMENT 64 cores premium, incluindo entrega, instalação, transferência de conhecimento, serviços de atualização tecnológica e suporte técnico especializado no período de garantia de 36 meses.','S');
+INSERT INTO chm.TB_CONTRATO VALUES (14,12,'5655/2017','prestação de serviços de atualização tecnológica e suporte técnico aos Softwares MICRO FOCUS SERVER EXPRESS e MICRO FOCUS SERVER FOR COBOL','S');
+INSERT INTO chm.TB_CONTRATO VALUES (15,6,'8937/2017','Serviços de Atualizção tecnológicas, suporte técnico e serviços de movimentação aos  equipamentos da plataforma Oracle, instalados nos centros computacionais da Caixa, localizados em Brasilia e São Paulo','S');
+
+
+INSERT INTO chm.TB_PRODUTO VALUES(1,1,'SPARC');
+INSERT INTO chm.TB_PRODUTO VALUES(2,2,'SPARC');
+INSERT INTO chm.TB_PRODUTO VALUES(3,3,'HP Superdome, Open VMS');
+INSERT INTO chm.TB_PRODUTO VALUES(4,4,'Licenciamento (MLC, OTC, S&S)');
+INSERT INTO chm.TB_PRODUTO VALUES(5,5,'Suporte Customizado softwares IBM');
+INSERT INTO chm.TB_PRODUTO VALUES(6,6,'CACHE Enterprise');
+INSERT INTO chm.TB_PRODUTO VALUES(7,7,'Suporte SW Oracle');
+INSERT INTO chm.TB_PRODUTO VALUES(8,8,'Suporte T4-4 SPARC da Oracle');
+INSERT INTO chm.TB_PRODUTO VALUES(9,9,'licenças de uso permanente do software Identity IQ');
+INSERT INTO chm.TB_PRODUTO VALUES(10,10,'Licença e suporte do STORAGE FOUNDATION ENTERPRISE FOR UNIX');
+INSERT INTO chm.TB_PRODUTO VALUES(11,11,'SAS');
+INSERT INTO chm.TB_PRODUTO VALUES(12,12,'SAP');
+INSERT INTO chm.TB_PRODUTO VALUES(13,13,'20 subscrições de RED RAT JBOSS ENTERPRISE');
+INSERT INTO chm.TB_PRODUTO VALUES(14,14,'Suporte MICRO FOCUS');
+INSERT INTO chm.TB_PRODUTO VALUES(15,15,'Suporte Servidores T4-4, T5-4, T5-8, M5, M6, M7, e  software LDAP');
+
+INSERT INTO chm.TB_SEVERIDADE VALUES (1,1,'4 - Baixa');
+INSERT INTO chm.TB_SEVERIDADE VALUES (2,1,'3 - Media');
+INSERT INTO chm.TB_SEVERIDADE VALUES (3,1,'2 - Alta');
+INSERT INTO chm.TB_SEVERIDADE VALUES (4,1,'1 - Critica');
+INSERT INTO chm.TB_SEVERIDADE VALUES (5,2,'4 - Baixa');
+INSERT INTO chm.TB_SEVERIDADE VALUES (6,2,'3 - Media');
+INSERT INTO chm.TB_SEVERIDADE VALUES (7,2,'2 - Alta');
+INSERT INTO chm.TB_SEVERIDADE VALUES (8,2,'1 - Critica');
+INSERT INTO chm.TB_SEVERIDADE VALUES (9,3,'4 - Baixa');
+INSERT INTO chm.TB_SEVERIDADE VALUES (10,3,'3 - Media');
+INSERT INTO chm.TB_SEVERIDADE VALUES (11,3,'2 - Alta');
+INSERT INTO chm.TB_SEVERIDADE VALUES (12,3,'1 - Critica');
+INSERT INTO chm.TB_SEVERIDADE VALUES (13,4,'4 - Baixa');
+INSERT INTO chm.TB_SEVERIDADE VALUES (14,4,'3 - Media');
+INSERT INTO chm.TB_SEVERIDADE VALUES (15,4,'2 - Alta');
+INSERT INTO chm.TB_SEVERIDADE VALUES (16,4,'1 - Critica');
+INSERT INTO chm.TB_SEVERIDADE VALUES (17,5,'4 - Baixa');
+INSERT INTO chm.TB_SEVERIDADE VALUES (18,5,'3 - Media');
+INSERT INTO chm.TB_SEVERIDADE VALUES (19,5,'2 - Alta');
+INSERT INTO chm.TB_SEVERIDADE VALUES (20,5,'1 - Critica');
+INSERT INTO chm.TB_SEVERIDADE VALUES (21,6,'3 - Media');
+INSERT INTO chm.TB_SEVERIDADE VALUES (22,6,'2 - Alta');
+INSERT INTO chm.TB_SEVERIDADE VALUES (23,6,'1 - Critica');
+INSERT INTO chm.TB_SEVERIDADE VALUES (24,7,'3 - Media');
+INSERT INTO chm.TB_SEVERIDADE VALUES (25,7,'2 - Alta');
+INSERT INTO chm.TB_SEVERIDADE VALUES (26,7,'1 - Critica');
+INSERT INTO chm.TB_SEVERIDADE VALUES (27,8,'4 - Baixa');
+INSERT INTO chm.TB_SEVERIDADE VALUES (28,8,'3 - Media');
+INSERT INTO chm.TB_SEVERIDADE VALUES (29,8,'2 - Alta');
+INSERT INTO chm.TB_SEVERIDADE VALUES (30,8,'1 - Critica');
+INSERT INTO chm.TB_SEVERIDADE VALUES (31,10,'4 - Baixa');
+INSERT INTO chm.TB_SEVERIDADE VALUES (32,10,'3 - Media');
+INSERT INTO chm.TB_SEVERIDADE VALUES (33,10,'2 - Alta');
+INSERT INTO chm.TB_SEVERIDADE VALUES (34,10,'1 - Critica');
+INSERT INTO chm.TB_SEVERIDADE VALUES (35,11,'3 - Media');
+INSERT INTO chm.TB_SEVERIDADE VALUES (36,11,'2 - Alta');
+INSERT INTO chm.TB_SEVERIDADE VALUES (37,11,'1 - Critica');
+INSERT INTO chm.TB_SEVERIDADE VALUES (38,12,'2 - Alta');
+INSERT INTO chm.TB_SEVERIDADE VALUES (39,12,'1 - Critica');
+INSERT INTO chm.TB_SEVERIDADE VALUES (40,13,'3 - Media');
+INSERT INTO chm.TB_SEVERIDADE VALUES (41,13,'2 - Alta');
+INSERT INTO chm.TB_SEVERIDADE VALUES (42,13,'1 - Critica');
+INSERT INTO chm.TB_SEVERIDADE VALUES (43,14,'3 - Media');
+INSERT INTO chm.TB_SEVERIDADE VALUES (44,14,'2 - Alta');
+INSERT INTO chm.TB_SEVERIDADE VALUES (45,14,'1 - Critica');
+INSERT INTO chm.TB_SEVERIDADE VALUES (46,15,'4 - Baixa');
+INSERT INTO chm.TB_SEVERIDADE VALUES (47,15,'3 - Media');
+INSERT INTO chm.TB_SEVERIDADE VALUES (48,15,'2 - Alta');
+INSERT INTO chm.TB_SEVERIDADE VALUES (49,15,'1 - Critica');
+
+commit;
